@@ -1,0 +1,13 @@
+[package]
+org = "heshanp"
+name = "heap_dumper"
+version = "0.1.0"
+distribution = "2201.12.8"
+
+[build-options]
+observabilityIncluded = true
+graalvmBuildOptions = "--enable-monitoring=heapdump,jvmstat"
+
+[[platform.java11.dependency]]
+# Absolute or relative path of the JAR file.
+path = "heap_dumper.jar"
