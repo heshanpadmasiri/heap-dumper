@@ -5,6 +5,7 @@ JAVA_SRC = HeapDump.java
 JAR_NAME = heap_dumper.jar
 CLASS_NAME = HeapDump
 JAVA_BUILD_DIR = java_build
+BAL_SRC = main.bal
 GRAALVM_HOME ?= /Users/heshanp/GraalVM/graalvm-community-openjdk-21.0.2+13.1/Contents/Home
 
 # Default target
@@ -16,11 +17,14 @@ $(JAVA_BUILD_DIR):
 	mkdir -p $(JAVA_BUILD_DIR)
 
 # Compile Java source to JAR
-.PHONY: buildJar
-buildJar: $(JAVA_BUILD_DIR)
+$(JAR_NAME): $(JAVA_SRC) | $(JAVA_BUILD_DIR)
 	javac -d $(JAVA_BUILD_DIR) $(JAVA_SRC)
 	cd $(JAVA_BUILD_DIR) && jar cfe ../$(JAR_NAME) $(CLASS_NAME) *.class
 	@echo "JAR file created: $(JAR_NAME)"
+
+# Alias for buildJar
+.PHONY: buildJar
+buildJar: $(JAR_NAME)
 
 # Clean build artifacts
 .PHONY: clean
@@ -31,24 +35,24 @@ clean:
 	rm -f *.hprof
 	@echo "Build artifacts and heap dumps cleaned"
 
-# Build Ballerina project (depends on buildJar)
+# Build Ballerina project (depends on *.bal files and JAR)
 .PHONY: build
-build: buildJar
+build: $(BAL_SRC) $(JAR_NAME)
 	bal build
 
-# Run Ballerina project (depends on buildJar)
+# Run Ballerina project (depends on *.bal files and JAR)
 .PHONY: run
-run: buildJar
+run: $(BAL_SRC) $(JAR_NAME)
 	bal run
 
 # Run the JAR file directly
 .PHONY: runJar
-runJar: buildJar
+runJar: $(JAR_NAME)
 	java -jar $(JAR_NAME)
 
-# Build Ballerina project with GraalVM native image (depends on buildJar)
+# Build Ballerina project with GraalVM native image (depends on *.bal files and JAR)
 .PHONY: buildNative
-buildNative: buildJar
+buildNative: $(BAL_SRC) $(JAR_NAME)
 	GRAALVM_HOME=$(GRAALVM_HOME) bal build --graalvm
 
 # Run Ballerina project with GraalVM native image (depends on buildNative)
