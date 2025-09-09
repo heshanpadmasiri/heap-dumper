@@ -1,14 +1,12 @@
 import ballerina/io;
-import ballerina/jballerina.java;
 
 public function main() {
-    io:println("Hello, World!");
-    handle directory = java:fromString("heap_dump");
-    dump(directory);
+    createHeapDumpWithInterval("heap_dump", 10);
+    int i = 0;
+    while i < int:MAX_VALUE {
+        if i % 100 == 0 {
+            io:println(i);
+        }
+        i += 1;
+    }
 }
-
-
-function dump(handle directory) = @java:Method {
-    name: "dump",
-    'class: "HeapDump"
-} external;
