@@ -3,15 +3,13 @@
 Helper package for Ballerina to create heap snapshots.
 
 ```ballerina
-import ballerina/io;
+import heshanp/heap_dumper;
 
 public function main() {
-    // Create a heap dump when heap size exceed 10mb sampling at 1 second intervals
-    createHeapDumpAfterHeapSizeExceeds("heap_dump", 1, 10);
+    heap_dumper:createHeapDumpAfterHeapSizeExceeds("heap_dump", 1, 10);
     string[] array = [];
     while true {
         array.push(createRandomString());
-        io:println(array.length(), ", ", getCurrentHeapSizeMB());
     }
 }
 

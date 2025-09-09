@@ -48,7 +48,10 @@ isolated function dump(handle directory) = @java:Method {
     'class: "HeapDump"
 } external;
 
-isolated function getCurrentHeapSizeMB() returns int = @java:Method {
+# Gets the current heap size in MB.
+#
+# + return - the current heap size in MB
+public isolated function getCurrentHeapSizeMB() returns int = @java:Method {
     name: "getCurrentHeapSizeMB",
     'class: "HeapDump"
 } external;
