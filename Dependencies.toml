@@ -9,18 +9,6 @@ distribution-version = "2201.12.8"
 
 [[package]]
 org = "ballerina"
-name = "io"
-version = "1.8.0"
-dependencies = [
-	{org = "ballerina", name = "jballerina.java"},
-	{org = "ballerina", name = "lang.value"}
-]
-modules = [
-	{org = "ballerina", packageName = "io", moduleName = "io"}
-]
-
-[[package]]
-org = "ballerina"
 name = "jballerina.java"
 version = "0.0.0"
 modules = [
@@ -36,14 +24,6 @@ dependencies = [
 ]
 modules = [
 	{org = "ballerina", packageName = "lang.runtime", moduleName = "lang.runtime"}
-]
-
-[[package]]
-org = "ballerina"
-name = "lang.value"
-version = "0.0.0"
-dependencies = [
-	{org = "ballerina", name = "jballerina.java"}
 ]
 
 [[package]]
@@ -69,9 +49,8 @@ modules = [
 [[package]]
 org = "heshanp"
 name = "heap_dumper"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
-	{org = "ballerina", name = "io"},
 	{org = "ballerina", name = "jballerina.java"},
 	{org = "ballerina", name = "lang.runtime"},
 	{org = "ballerinai", name = "observe"}
