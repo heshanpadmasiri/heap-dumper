@@ -5,6 +5,7 @@ JAVA_SRC = HeapDump.java
 JAR_NAME = heap_dumper.jar
 CLASS_NAME = HeapDump
 JAVA_BUILD_DIR = java_build
+GRAALVM_HOME ?= /Users/heshanp/GraalVM/graalvm-community-openjdk-21.0.2+13.1/Contents/Home
 
 # Default target
 .PHONY: all
@@ -45,13 +46,25 @@ run: buildJar
 runJar: buildJar
 	java -jar $(JAR_NAME)
 
+# Build Ballerina project with GraalVM native image (depends on buildJar)
+.PHONY: buildNative
+buildNative: buildJar
+	GRAALVM_HOME=$(GRAALVM_HOME) bal build --graalvm
+
+# Run Ballerina project with GraalVM native image (depends on buildNative)
+.PHONY: runNative
+runNative: buildNative
+	./target/bin/heap_dumper
+
 # Help target
 .PHONY: help
 help:
 	@echo "Available targets:"
-	@echo "  buildJar  - Compile HeapDump.java to a JAR file"
-	@echo "  build     - Build Ballerina project (depends on buildJar)"
-	@echo "  run       - Run Ballerina project (depends on buildJar)"
-	@echo "  runJar    - Run the JAR file directly"
-	@echo "  clean     - Remove build artifacts"
-	@echo "  help      - Show this help message"
+	@echo "  buildJar    - Compile HeapDump.java to a JAR file"
+	@echo "  build       - Build Ballerina project (depends on buildJar)"
+	@echo "  buildNative - Build Ballerina project with GraalVM native image (depends on buildJar)"
+	@echo "  run         - Run Ballerina project (depends on buildJar)"
+	@echo "  runNative   - Run Ballerina project with GraalVM native image (depends on buildJar)"
+	@echo "  runJar      - Run the JAR file directly"
+	@echo "  clean       - Remove build artifacts"
+	@echo "  help        - Show this help message"

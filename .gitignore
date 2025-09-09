@@ -12,3 +12,4 @@ Config.toml
 *.class
 *.jar
 *.hprof
+heap_dump/*

@@ -2,6 +2,20 @@ import java.io.File;
 import java.io.IOException;
 
 public class HeapDump {
+
+    /**
+     * Detect if we're running in a GraalVM native image
+     */
+    private static boolean isRunningInNativeImage() {
+        try {
+            // Try to access VMRuntime class - only available in native image
+            Class.forName("org.graalvm.nativeimage.VMRuntime");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
     public static void dump(String directory) {
         try {
             // Check if directory exists, create if it doesn't
@@ -22,32 +36,59 @@ public class HeapDump {
             System.out.println("Creating heap dump...");
             String fileName = directory + File.separator + "heap_dump_" + System.currentTimeMillis() + ".hprof";
 
-            try {
-                // Use reflection to access VMRuntime.dumpHeap at runtime
-                // VMRuntime.dumpHeap must be called from a regular thread, not a virtual thread
-                Class<?> vmRuntimeClass = Class.forName("org.graalvm.nativeimage.VMRuntime");
-                java.lang.reflect.Method dumpHeapMethod = vmRuntimeClass.getMethod("dumpHeap", String.class, boolean.class);
+            // Detect if we're running in GraalVM native image
+            boolean isNativeImage = isRunningInNativeImage();
 
-                // Create a regular thread to call dumpHeap
-                final String finalFileName = fileName;
-                final java.lang.reflect.Method finalDumpHeapMethod = dumpHeapMethod;
+            if (isNativeImage) {
+                System.out.println("Running in GraalVM native image - using VMRuntime.dumpHeap()");
+                try {
+                    // Use reflection to access VMRuntime.dumpHeap at runtime
+                    // VMRuntime.dumpHeap must be called from a regular thread, not a virtual thread
+                    Class<?> vmRuntimeClass = Class.forName("org.graalvm.nativeimage.VMRuntime");
+                    java.lang.reflect.Method dumpHeapMethod = vmRuntimeClass.getMethod("dumpHeap", String.class,
+                            boolean.class);
 
-                Thread dumpThread = new Thread(() -> {
-                    try {
-                        finalDumpHeapMethod.invoke(null, finalFileName, true);
-                        System.out.println("Heap dump created successfully: " + finalFileName);
-                    } catch (Exception e) {
-                        System.err.println("Failed to create heap dump in thread: " + e.getMessage());
-                        e.printStackTrace();
-                    }
-                });
+                    // Create a regular thread to call dumpHeap
+                    final String finalFileName = fileName;
+                    final java.lang.reflect.Method finalDumpHeapMethod = dumpHeapMethod;
 
-                dumpThread.start();
-                dumpThread.join(); // Wait for completion
+                    Thread dumpThread = new Thread(() -> {
+                        try {
+                            finalDumpHeapMethod.invoke(null, finalFileName, true);
+                            System.out.println("Heap dump created successfully: " + finalFileName);
+                        } catch (Exception e) {
+                            System.err.println("Failed to create heap dump in thread: " + e.getMessage());
+                            e.printStackTrace();
+                        }
+                    });
 
-            } catch (Exception e) {
-                System.err.println("Heap dump creation failed: " + e.getMessage());
-                throw new IOException("Heap dump creation failed", e);
+                    dumpThread.start();
+                    dumpThread.join(); // Wait for completion
+
+                } catch (Exception e) {
+                    System.err.println("Native image heap dump creation failed: " + e.getMessage());
+                    throw new IOException("Heap dump creation failed", e);
+                }
+            } else {
+                System.out.println("Running in regular JVM - using JMX HotSpotDiagnosticMXBean");
+                try {
+                    // Use JMX approach for regular JVM
+                    Class<?> managementFactoryClass = Class.forName("java.lang.management.ManagementFactory");
+                    Class<?> hotSpotDiagnosticMXBeanClass = Class.forName("com.sun.management.HotSpotDiagnosticMXBean");
+
+                    java.lang.reflect.Method getPlatformMXBeanMethod = managementFactoryClass
+                            .getMethod("getPlatformMXBean", Class.class);
+                    Object bean = getPlatformMXBeanMethod.invoke(null, hotSpotDiagnosticMXBeanClass);
+
+                    java.lang.reflect.Method dumpHeapMethod = hotSpotDiagnosticMXBeanClass.getMethod("dumpHeap",
+                            String.class, boolean.class);
+                    dumpHeapMethod.invoke(bean, fileName, true);
+
+                    System.out.println("Heap dump created successfully: " + fileName);
+                } catch (Exception e) {
+                    System.err.println("JMX heap dump creation failed: " + e.getMessage());
+                    throw new IOException("Heap dump creation failed", e);
+                }
             }
 
         } catch (IOException e) {
