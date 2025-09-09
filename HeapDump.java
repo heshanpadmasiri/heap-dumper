@@ -1,5 +1,8 @@
 import java.io.File;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryMXBean;
+import java.lang.management.MemoryUsage;
 
 public class HeapDump {
     private static final java.util.UUID MACHINE_ID = java.util.UUID.randomUUID();
@@ -15,6 +18,18 @@ public class HeapDump {
         } catch (ClassNotFoundException e) {
             return false;
         }
+    }
+
+    /**
+     * Get current heap size in MB
+     * Works in both JVM and GraalVM native image
+     *
+     * @return Current heap size in megabytes
+     */
+    public static int getCurrentHeapSizeMB() {
+        MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
+        MemoryUsage heapUsage = memoryBean.getHeapMemoryUsage();
+        return (int) (heapUsage.getUsed() / (1024 * 1024));
     }
 
     public static void dump(String directory) {

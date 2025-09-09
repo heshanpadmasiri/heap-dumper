@@ -1,12 +1,20 @@
 import ballerina/io;
 
 public function main() {
-    createHeapDumpWithInterval("heap_dump", 10);
-    int i = 0;
-    while i < int:MAX_VALUE {
-        if i % 100 == 0 {
-            io:println(i);
-        }
-        i += 1;
+    createHeapDumpAfterHeapSizeExceeds("heap_dump", 1, 10);
+    string[] array = [];
+    while true {
+        array.push(createRandomString());
+        io:println(array.length(), ", ", getCurrentHeapSizeMB());
     }
+}
+
+function createRandomString() returns string {
+    int length = 1000000000;
+    string result = "";
+    while length > 0 {
+        result += "Hello";
+        length -= 1;
+    }
+    return result;
 }
