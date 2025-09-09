@@ -2,6 +2,7 @@ import java.io.File;
 import java.io.IOException;
 
 public class HeapDump {
+    private static final java.util.UUID MACHINE_ID = java.util.UUID.randomUUID();
 
     /**
      * Detect if we're running in a GraalVM native image
@@ -34,7 +35,8 @@ public class HeapDump {
 
             // Create heap dump using GraalVM native image API
             System.out.println("Creating heap dump...");
-            String fileName = directory + File.separator + "heap_dump_" + System.currentTimeMillis() + ".hprof";
+            String fileName = directory + File.separator + "heap_dump_" + MACHINE_ID + "_" + System.currentTimeMillis()
+                    + ".hprof";
 
             // Detect if we're running in GraalVM native image
             boolean isNativeImage = isRunningInNativeImage();
