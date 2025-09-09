@@ -8,6 +8,9 @@ distribution = "2201.12.8"
 observabilityIncluded = true
 graalvmBuildOptions = "--enable-monitoring=heapdump,jvmstat"
 
+[platform.java21]
+graalvmCompatible = true
+
 [[platform.java11.dependency]]
 # Absolute or relative path of the JAR file.
 path = "heap_dumper.jar"
